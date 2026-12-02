@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Squishy Factory 2D" />
+    <meta name="theme-color" content="#fff0f6" />
+    <title>Squishy Factory 2D — ASMR Automation</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Immediate tactile loading screen (prevents blank page on Safari iOS / GitHub Pages) -->
+    <div id="loading-screen" class="loading-screen" aria-live="polite">
+      <div class="loading-blob-wrap">
+        <div class="loading-blob"></div>
+        <div class="loading-blob loading-blob-2"></div>
+        <div class="loading-gear">⚙</div>
+      </div>
+      <h1 class="loading-title">Squishy Factory 2D</h1>
+      <p id="loading-status" class="loading-status">Initialisation du gel cinétique…</p>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- Main Fullscreen Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD Root (populated & controlled by MobileHUD.ts) -->
+    <div id="hud-root" class="hud-root"></div>
+
+    <!-- Lightweight JS Error Debug Overlay for Safari iOS -->
+    <div id="debug-error-overlay" class="debug-error-overlay hidden" role="alert">
+      <div class="debug-error-card">
+        <div class="debug-error-header">
+          <span>🫧 Oups ! Debug Safari iOS</span>
+          <button id="debug-error-close" type="button">Fermer</button>
+        </div>
+        <pre id="debug-error-log"></pre>
+        <div class="debug-error-actions">
+          <button id="debug-error-reload" type="button">Recharger</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Early global error capture before module boot -->
+    <script>
+      (function () {
+        function showErr(msg) {
+          var el = document.getElementById('debug-error-overlay');
+          var log = document.getElementById('debug-error-log');
+          if (!el || !log) return;
+          el.classList.remove('hidden');
+          log.textContent = (log.textContent ? log.textContent + '\n---\n' : '') + msg;
+        }
+        window.__SQUISHY_SHOW_ERR = showErr;
+        window.addEventListener('error', function (e) {
+          showErr(
+            'Error: ' +
+              (e.message || 'Unknown') +
+              '\n' +
+              (e.filename || '') +
+              ':' +
+              (e.lineno || 0) +
+              ':' +
+              (e.colno || 0)
+          );
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e.reason;
+          showErr(
+            'Promise Rejection: ' +
+              (reason && reason.stack ? reason.stack : String(reason))
+          );
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+          var closeBtn = document.getElementById('debug-error-close');
+          var reloadBtn = document.getElementById('debug-error-reload');
+          if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+              var el = document.getElementById('debug-error-overlay');
+              if (el) el.classList.add('hidden');
+            });
+          }
+          if (reloadBtn) {
+            reloadBtn.addEventListener('click', function () {
+              window.location.reload();
+            });
+          }
+        });
+      })();
+    </script>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
